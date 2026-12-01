@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MT Meet — видеоконференции</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- ЭКРАН ВХОДА -->
+  <div id="join-screen">
+    <div class="lobby-card">
+      <div class="logo">MT Meet</div>
+      <p class="sub">Бесплатные видеовстречи по ссылке</p>
+      <div class="tabs">
+        <button id="tab-join" class="tab active">Присоединиться</button>
+        <button id="tab-create" class="tab">Создать</button>
+      </div>
+
+      <div id="form-join" class="form">
+        <input id="j-name" type="text" placeholder="Ваше имя" autocomplete="off" />
+        <input id="j-room" type="text" placeholder="Код комнаты" autocomplete="off" />
+        <input id="j-pass" type="password" placeholder="Пароль (необязательно)" />
+        <button id="btn-join" class="primary">Войти</button>
+        <div id="join-error" class="error"></div>
+      </div>
+
+      <div id="form-create" class="form" style="display:none">
+        <input id="c-name" type="text" placeholder="Ваше имя" autocomplete="off" />
+        <input id="c-pass" type="password" placeholder="Пароль (необязательно)" />
+        <button id="btn-create" class="primary">Создать комнату</button>
+        <div id="create-error" class="error"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ОСНОВНОЙ ИНТЕРФЕЙС ВСТРЕЧИ -->
+  <div id="meet" style="display:none">
+    <header id="topbar">
+      <div class="top-left">
+        <span class="logo-sm">MT</span>
+        <input id="room-code-input" title="Код комнаты" readonly />
+        <button id="copy-link" title="Скопировать ссылку">Ссылка</button>
+      </div>
+      <div id="rec-indicator" style="display:none">● REC</div>
+      <div class="top-right">
+        <button id="btn-invite" title="Скопировать ссылку-приглашение">Пригласить</button>
+        <button id="btn-leave" class="danger">Покинуть</button>
+      </div>
+    </header>
+
+    <main id="stage-wrap">
+      <div id="stage"></div>
+      <button id="btn-present" class="float-btn" title="Показать презентацию (вкладка медиа)">📺 Медиа</button>
+
+      <!-- Медиа-панель -->
+      <div id="media-panel" style="display:none">
+        <div class="mp-head">
+          <span>Медиа</span>
+          <button id="mp-close">✕</button>
+        </div>
+        <div class="mp-tabs">
+          <button data-mt="youtube" class="active">YouTube</button>
+          <button data-mt="url">Любой сайт/видео</button>
+        </div>
+        <input id="mp-url" type="text" placeholder="Вставьте ссылку или код видео" />
+        <button id="mp-go" class="primary">Показать</button>
+        <div id="mp-frame-wrap"></div>
+      </div>
+
+      <!-- Доска -->
+      <div id="board-panel" style="display:none">
+        <div class="mp-head">
+          <span>Доска</span>
+          <button id="board-close">✕</button>
+        </div>
+        <div class="board-tools">
+          <button id="b-color-black" class="sw active" data-color="#000"></button>
+          <button id="b-color-red" class="sw" data-color="#e53935"></button>
+          <button id="b-color-blue" class="sw" data-color="#1e88e5"></button>
+          <button id="b-color-green" class="sw" data-color="#43a047"></button>
+          <button id="b-color-yellow" class="sw" data-color="#fdd835"></button>
+          <button id="b-size-s" class="sz active" data-size="2">S</button>
+          <button id="b-size-m" class="sz" data-size="5">M</button>
+          <button id="b-size-l" class="sz" data-size="9">L</button>
+          <button id="b-undo" title="Отменить">↩</button>
+          <button id="b-clear" title="Стереть всё" class="danger">Очистить</button>
+        </div>
+        <canvas id="board-canvas"></canvas>
+      </div>
+
+      <!-- Панель «Глазок» (PiP) -->
+      <div id="pip" class="pip" style="display:none"></div>
+    </main>
+
+    <!-- Боковая панель: участники / чат -->
+    <aside id="side">
+      <div class="side-head">
+        <button id="tab-participants" class="active">Участники <span id="participant-count">0</span></button>
+        <button id="tab-chat">Чат</button>
+      </div>
+      <div id="participants-panel" class="side-body"></div>
+      <div id="chat-panel" class="side-body" style="display:none">
+        <div id="chat-messages"></div>
+        <div class="chat-input">
+          <textarea id="chat-text" placeholder="Сообщение…"></textarea>
+          <button id="btn-send-chat">➤</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Нижняя панель управления -->
+    <footer id="controls">
+      <div class="ctrl-group">
+        <button id="btn-mic" class="ctrl on" title="Микрофон">🎤</button>
+        <button id="btn-cam" class="ctrl on" title="Камера">📷</button>
+        <button id="btn-screen" class="ctrl" title="Демонстрация экрана">🖥</button>
+      </div>
+      <div class="ctrl-group">
+        <button id="btn-board" class="ctrl" title="Доска">✏️</button>
+        <button id="btn-hand" class="ctrl" title="Поднять руку">✋</button>
+        <button id="btn-chat" class="ctrl" title="Чат в боковой панели">💬</button>
+        <button id="btn-pip" class="ctrl" title="Глазок (картинка в картинке)">👁</button>
+      </div>
+      <button id="btn-leave-main" class="ctrl leave">Покинуть</button>
+    </footer>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="client.js"></script>
+</body>
+</html>

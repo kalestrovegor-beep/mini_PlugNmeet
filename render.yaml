@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: mt-meet
+    runtime: node
+    rootDir: .
+    plan: free
+    healthCheckPath: /
+    envVars:
+      - key: NODE_VERSION
+        value: 18
